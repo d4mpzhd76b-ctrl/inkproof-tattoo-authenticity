@@ -1,0 +1,11 @@
+REVOKE ALL PRIVILEGES ON TABLE public.analyses, public.analysis_findings, public.image_metadata FROM PUBLIC, anon, authenticated;
+GRANT ALL PRIVILEGES ON TABLE public.analyses, public.analysis_findings, public.image_metadata TO service_role;
+GRANT SELECT (id, user_id, file_name, storage_path, file_type, file_size, image_width, image_height, analysis_mode, status, result_classification, overall_confidence, created_at, completed_at) ON public.analyses TO authenticated;
+GRANT SELECT ON public.analysis_findings, public.image_metadata TO authenticated;
+ALTER TABLE public.analyses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.analysis_findings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.image_metadata ENABLE ROW LEVEL SECURITY;
+CREATE POLICY analyses_owner_read ON public.analyses FOR SELECT TO authenticated USING (user_id = (SELECT auth.uid()));
+CREATE POLICY analysis_findings_owner_read ON public.analysis_findings FOR SELECT TO authenticated USING (EXISTS (SELECT 1 FROM public.analyses AS a WHERE a.id = analysis_findings.analysis_id AND a.user_id = (SELECT auth.uid())));
+CREATE POLICY image_metadata_owner_read ON public.image_metadata FOR SELECT TO authenticated USING (EXISTS (SELECT 1 FROM public.analyses AS a WHERE a.id = image_metadata.analysis_id AND a.user_id = (SELECT auth.uid())));
+CREATE POLICY tattoo_originals_owner_read ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'tattoo-originals' AND EXISTS (SELECT 1 FROM public.analyses AS a WHERE a.storage_path = storage.objects.name AND a.user_id = (SELECT auth.uid())));

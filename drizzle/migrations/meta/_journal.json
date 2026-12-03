@@ -8,6 +8,20 @@
       "when": 1796323012802,
       "tag": "0000_create_analyses",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796336876675,
+      "tag": "0001_restrict_analysis_access_to_owners",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796336886888,
+      "tag": "0002_validate_image_dimensions_and_metadata",
+      "breakpoints": true
     }
   ]
 }
