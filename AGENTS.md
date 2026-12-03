@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Analysis records live in a client store (src/lib/analysis-store.ts) persisted to localStorage; swap it for a backend later. Why: spec requires local-only prototype.
+- Analysis engine is a stub (engineStatus "not-connected"); never generate scores. Why: avoid fake forensic findings.
+- App shell (sidebar + top bar) is in src/components/app-shell.tsx, mounted in __root. Why: single layout.

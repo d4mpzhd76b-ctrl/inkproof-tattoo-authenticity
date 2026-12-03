@@ -1,0 +1,36 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowUpRight, Trash2 } from "lucide-react";
+import { formatDate, type AnalysisRecord } from "@/lib/analysis-store";
+import { ClassBadge, DemoTag, Thumb } from "./parts";
+
+export function RecordsTable({ rows, onDelete }: { rows: AnalysisRecord[]; onDelete?: (id: string) => void }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[720px] whitespace-nowrap text-sm">
+        <thead>
+          <tr className="border-b border-border text-left font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            <th className="px-4 py-2 font-normal">Image</th><th className="px-4 py-2 font-normal">File</th><th className="px-4 py-2 font-normal">Date</th>
+            <th className="px-4 py-2 font-normal">Status</th><th className="px-4 py-2 font-normal">Classification</th><th className="px-4 py-2 text-right font-normal">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.id} className="border-b border-border/60 last:border-0 hover:bg-accent/30">
+              <td className="px-4 py-2.5"><Thumb url={r.imageUrl} className="size-10" /></td>
+              <td className="px-4 py-2.5"><div className="font-mono text-xs">{r.fileName}</div>{r.isSample && <DemoTag className="mt-1" />}</td>
+              <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">{formatDate(r.createdAt)}</td>
+              <td className="px-4 py-2.5 font-mono text-[11px] uppercase text-muted-foreground">{r.isSample ? "Sample" : "Demo run"} · {r.mode}</td>
+              <td className="px-4 py-2.5"><ClassBadge value={r.classification} /></td>
+              <td className="px-4 py-2.5">
+                <div className="flex items-center justify-end gap-2">
+                  <Link to="/reports/$id" params={{ id: r.id }} className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-primary hover:underline">View report <ArrowUpRight className="size-3" /></Link>
+                  {onDelete && <button aria-label={`Delete ${r.fileName}`} onClick={() => onDelete(r.id)} className="p-1 text-muted-foreground hover:text-destructive"><Trash2 className="size-3.5" /></button>}
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
