@@ -7,10 +7,10 @@ import { RecordsTable } from "@/components/ta/records-table";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Image Integrity Dashboard — Tattoo Authenticity" },
-      { name: "description", content: "Examine tattoo photographs and identify possible digital alterations." },
-      { property: "og:title", content: "Image Integrity Dashboard — Tattoo Authenticity" },
-      { property: "og:description", content: "Examine tattoo photographs and identify possible digital alterations." },
+      { title: "Анализ подлинности изображений — Tattoo Authenticity" },
+      { name: "description", content: "Проверяйте фотографии татуировок и выявляйте возможные цифровые изменения." },
+      { property: "og:title", content: "Анализ подлинности изображений — Tattoo Authenticity" },
+      { property: "og:description", content: "Проверяйте фотографии татуировок и выявляйте возможные цифровые изменения." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -22,16 +22,16 @@ function Dashboard() {
   const records = useRecords();
   const navigate = useNavigate();
   const stats = [
-    { label: "Total Analyses", value: records.length, code: "S-01" },
-    { label: "Images Reviewed", value: records.length, code: "S-02" },
-    { label: "Reports Generated", value: records.length, code: "S-03" },
+    { label: "Всего анализов", value: records.length, code: "S-01" },
+    { label: "Проверено изображений", value: records.length, code: "S-02" },
+    { label: "Сформировано отчётов", value: records.length, code: "S-03" },
   ];
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader
-        title="Image Integrity Dashboard"
-        sub="Examine tattoo photographs. Identify possible digital alterations."
-        actions={<Link to="/analysis/new" className={btnPrimary}><ScanSearch className="size-4" />New Analysis</Link>}
+        title="Анализ подлинности изображений"
+        sub="Проверяйте фотографии татуировок. Выявляйте возможные цифровые изменения."
+        actions={<Link to="/analysis/new" className={btnPrimary}><ScanSearch className="size-4" />Новый анализ</Link>}
       />
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         {stats.map((s) => (
@@ -43,14 +43,14 @@ function Dashboard() {
         ))}
       </div>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <Panel title="Recent Analyses" code="R-01" action={<Link to="/history" className="font-mono text-[11px] uppercase text-primary hover:underline">All history</Link>}>
+        <Panel title="Последние проверки" code="R-01" action={<Link to="/history" className="font-mono text-[11px] uppercase text-primary hover:underline">Вся история</Link>}>
           {records.length ? <RecordsTable rows={records.slice(0, 5)} /> : (
-            <p className="px-4 py-10 text-center text-sm text-muted-foreground">No analyses yet. Upload an image to begin.</p>
+            <p className="px-4 py-10 text-center text-sm text-muted-foreground">Проверок пока нет. Загрузите изображение, чтобы начать.</p>
           )}
         </Panel>
-        <Panel title="Quick Start" code="Q-01">
+        <Panel title="Быстрый старт" code="Q-01">
           <div className="p-4">
-            <Dropzone compact label="Start a new image integrity analysis" onFile={(f) => { setPendingFile(f); void navigate({ to: "/analysis/new" }); }} />
+            <Dropzone compact label="Начать новую проверку подлинности изображения" onFile={(f) => { setPendingFile(f); void navigate({ to: "/analysis/new" }); }} />
           </div>
         </Panel>
       </div>

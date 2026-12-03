@@ -5,10 +5,10 @@ import { PageHeader } from "@/components/ta/parts";
 export const Route = createFileRoute("/methodology")({
   head: () => ({
     meta: [
-      { title: "Methodology — Tattoo Authenticity" },
-      { name: "description", content: "What Tattoo Authenticity examines: skin texture, tattoo-to-skin interaction, detail, geometry, lighting and metadata." },
-      { property: "og:title", content: "Methodology — Tattoo Authenticity" },
-      { property: "og:description", content: "The signals used to examine tattoo photographs for digital alteration." },
+      { title: "Методология — Tattoo Authenticity" },
+      { name: "description", content: "Что исследует Tattoo Authenticity: текстура кожи, взаимодействие татуировки с кожей, детали, геометрия, освещение и метаданные." },
+      { property: "og:title", content: "Методология — Tattoo Authenticity" },
+      { property: "og:description", content: "Признаки, по которым фотографии татуировок проверяются на цифровые изменения." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -17,18 +17,18 @@ export const Route = createFileRoute("/methodology")({
 });
 
 const SECTIONS = [
-  { icon: Waves, t: "Skin Texture", d: "Looks for unnatural smoothing, repeated textures and loss of natural skin detail." },
-  { icon: Layers, t: "Tattoo-to-Skin Interaction", d: "Examines whether the tattoo appears to follow the body's surface and anatomy." },
-  { icon: Fingerprint, t: "Detail Consistency", d: "Looks for implausible micro-details, inconsistent lines and excessive sharpness." },
-  { icon: Box, t: "Geometry and Repetition", d: "Examines symmetry, repeating patterns and structural inconsistencies." },
-  { icon: Sun, t: "Lighting and Shadows", d: "Looks for unnatural black density, inconsistent lighting and suspicious gradients." },
-  { icon: Database, t: "Metadata", d: "Examines available image metadata and provenance information." },
+  { icon: Waves, t: "Текстура кожи", d: "Поиск неестественного сглаживания, повторяющихся текстур и потери естественных деталей кожи." },
+  { icon: Layers, t: "Взаимодействие татуировки с кожей", d: "Проверка того, следует ли татуировка поверхности и анатомии тела." },
+  { icon: Fingerprint, t: "Согласованность деталей", d: "Поиск неправдоподобных микродеталей, несогласованных линий и избыточной резкости." },
+  { icon: Box, t: "Геометрия и повторы", d: "Анализ симметрии, повторяющихся узоров и структурных несоответствий." },
+  { icon: Sun, t: "Свет и тени", d: "Поиск неестественной плотности чёрного, несогласованного освещения и подозрительных градиентов." },
+  { icon: Database, t: "Метаданные", d: "Анализ доступных метаданных изображения и сведений о его происхождении." },
 ];
 
 function Methodology() {
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader title="Methodology" sub="The signals Tattoo Authenticity examines to assess whether a real tattoo's appearance was digitally changed." />
+      <PageHeader title="Методология" sub="Признаки, по которым Tattoo Authenticity оценивает, был ли внешний вид реальной татуировки изменён цифровыми средствами." />
       <div className="grid gap-px border border-border bg-border sm:grid-cols-2">
         {SECTIONS.map((s, i) => (
           <article key={s.t} className="bg-card p-5">
@@ -42,8 +42,8 @@ function Methodology() {
         ))}
       </div>
       <aside className="mt-6 border-l-2 border-warning bg-warning/10 p-5">
-        <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-warning">Important</h2>
-        <p className="mt-2 text-sm">No single indicator proves that an image has been manipulated. Results must be interpreted as a combination of signals. Missing metadata does not prove AI manipulation.</p>
+        <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-warning">Важно</h2>
+        <p className="mt-2 text-sm">Ни один отдельный показатель не доказывает, что изображение подвергалось манипуляции. Результаты следует интерпретировать как совокупность признаков. Отсутствие метаданных не доказывает ИИ-манипуляцию.</p>
       </aside>
     </div>
   );

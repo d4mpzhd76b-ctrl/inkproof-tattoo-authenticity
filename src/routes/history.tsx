@@ -9,10 +9,10 @@ import { RecordsTable } from "@/components/ta/records-table";
 export const Route = createFileRoute("/history")({
   head: () => ({
     meta: [
-      { title: "Analysis History — Tattoo Authenticity" },
-      { name: "description", content: "Search, filter and reopen past tattoo image integrity reports." },
-      { property: "og:title", content: "Analysis History — Tattoo Authenticity" },
-      { property: "og:description", content: "Search, filter and reopen past tattoo image integrity reports." },
+      { title: "История проверок — Tattoo Authenticity" },
+      { name: "description", content: "Поиск, фильтрация и просмотр прошлых отчётов о подлинности фотографий татуировок." },
+      { property: "og:title", content: "История проверок — Tattoo Authenticity" },
+      { property: "og:description", content: "Поиск, фильтрация и просмотр прошлых отчётов о подлинности фотографий татуировок." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -34,35 +34,35 @@ function HistoryPage() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader title="Analysis History" sub="Records are stored locally in this browser only." />
+      <PageHeader title="История проверок" sub="Записи хранятся только локально в этом браузере." />
       <Panel>
         <div className="flex flex-col gap-2 border-b border-border p-3 sm:flex-row">
           <label className="relative flex-1">
             <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-            <input aria-label="Search by file name" placeholder="Search by file name…" value={q} onChange={(e) => setQ(e.target.value)} className={`${field} w-full pl-8`} />
+            <input aria-label="Поиск по имени файла" placeholder="Поиск по имени файла…" value={q} onChange={(e) => setQ(e.target.value)} className={`${field} w-full pl-8`} />
           </label>
-          <select aria-label="Filter by classification" value={cls} onChange={(e) => setCls(e.target.value)} className={field}>
-            <option value="all">All classifications</option>
+          <select aria-label="Фильтр по классификации" value={cls} onChange={(e) => setCls(e.target.value)} className={field}>
+            <option value="all">Все классификации</option>
             {CLASSIFICATIONS.map((c) => <option key={c.id} value={c.id}>{c.short}</option>)}
-            <option value="unassessed">Not assessed</option>
+            <option value="unassessed">Не оценено</option>
           </select>
-          <select aria-label="Sort by date" value={sort} onChange={(e) => setSort(e.target.value as "desc" | "asc")} className={field}>
-            <option value="desc">Newest first</option><option value="asc">Oldest first</option>
+          <select aria-label="Сортировка по дате" value={sort} onChange={(e) => setSort(e.target.value as "desc" | "asc")} className={field}>
+            <option value="desc">Сначала новые</option><option value="asc">Сначала старые</option>
           </select>
         </div>
         {records.length === 0 ? (
           <div className="px-4 py-14 text-center">
-            <p className="font-medium">No analyses yet</p>
-            <p className="mt-1 text-sm text-muted-foreground">Run your first image integrity analysis to see it here.</p>
+            <p className="font-medium">Проверок пока нет</p>
+            <p className="mt-1 text-sm text-muted-foreground">Запустите первую проверку изображения, и она появится здесь.</p>
             <div className="mt-5 flex justify-center gap-2">
-              <Link to="/analysis/new" className={btnPrimary}>New Analysis</Link>
-              <button onClick={restoreSamples} className={btnGhost}>Restore samples</button>
+              <Link to="/analysis/new" className={btnPrimary}>Новый анализ</Link>
+              <button onClick={restoreSamples} className={btnGhost}>Восстановить примеры</button>
             </div>
           </div>
         ) : rows.length === 0 ? (
-          <p className="px-4 py-12 text-center text-sm text-muted-foreground">No records match your search or filter.</p>
+          <p className="px-4 py-12 text-center text-sm text-muted-foreground">Нет записей, соответствующих поиску или фильтру.</p>
         ) : (
-          <RecordsTable rows={rows} onDelete={(id) => { deleteRecord(id); toast("Record deleted from local history"); }} />
+          <RecordsTable rows={rows} onDelete={(id) => { deleteRecord(id); toast("Запись удалена из локальной истории"); }} />
         )}
       </Panel>
     </div>

@@ -23,7 +23,7 @@ export function Panel({ title, code, action, children, className }: { title?: st
 export function DemoTag({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-1.5 border border-warning/50 bg-warning/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-warning", className)}>
-      <span className="size-1.5 bg-warning" /> Demo
+      <span className="size-1.5 bg-warning" /> Демо
     </span>
   );
 }
@@ -32,7 +32,7 @@ const toneByLevel = ["text-success border-success/40 bg-success/10", "text-prima
 
 export function ClassBadge({ value }: { value: Classification | null }) {
   const c = CLASSIFICATIONS.find((x) => x.id === value);
-  if (!c) return <span className="inline-flex border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Not assessed</span>;
+  if (!c) return <span className="inline-flex border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Не оценено</span>;
   return <span className={cn("inline-flex border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider", toneByLevel[c.level])}>{c.short}</span>;
 }
 
@@ -50,8 +50,8 @@ export function Dropzone({ onFile, compact, label }: { onFile: (f: File) => void
   const [error, setError] = useState<string | null>(null);
   const take = (f: File | undefined) => {
     if (!f) return;
-    if (!ACCEPTED.includes(f.type)) return setError(`Unsupported format "${f.type || f.name}". Use JPG, PNG or WEBP.`);
-    if (f.size > 25 * 1024 * 1024) return setError("File exceeds 25 MB limit.");
+    if (!ACCEPTED.includes(f.type)) return setError(`Неподдерживаемый формат «${f.type || f.name}». Используйте JPG, PNG или WEBP.`);
+    if (f.size > 25 * 1024 * 1024) return setError("Размер файла превышает 25 МБ.");
     setError(null);
     onFile(f);
   };
@@ -65,10 +65,10 @@ export function Dropzone({ onFile, compact, label }: { onFile: (f: File) => void
         data-testid="dropzone"
       >
         <div className="grid size-11 place-items-center border border-primary/50 text-primary glow"><Upload className="size-5" /></div>
-        <p className="text-sm font-medium">{label ?? "Drop a tattoo photograph here"}</p>
-        <p className="font-mono text-[11px] text-muted-foreground">JPG · JPEG · PNG · WEBP — max 25 MB</p>
-        <button type="button" onClick={() => input.current?.click()} className="border border-primary/60 px-4 py-1.5 font-mono text-xs uppercase tracking-wider text-primary hover:bg-primary hover:text-primary-foreground">Browse files</button>
-        <input ref={input} type="file" accept=".jpg,.jpeg,.png,.webp" aria-label="Choose image file" className="hidden" onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />
+        <p className="text-sm font-medium">{label ?? "Перетащите сюда фотографию татуировки"}</p>
+        <p className="font-mono text-[11px] text-muted-foreground">JPG · JPEG · PNG · WEBP — до 25 МБ</p>
+        <button type="button" onClick={() => input.current?.click()} className="border border-primary/60 px-4 py-1.5 font-mono text-xs uppercase tracking-wider text-primary hover:bg-primary hover:text-primary-foreground">Выбрать файл</button>
+        <input ref={input} type="file" accept=".jpg,.jpeg,.png,.webp" aria-label="Выбрать файл изображения" className="hidden" onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />
       </div>
       {error && <p role="alert" className="mt-2 border border-destructive/40 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
     </div>

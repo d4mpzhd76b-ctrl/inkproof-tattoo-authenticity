@@ -4,10 +4,10 @@ export type Classification = "none" | "conventional" | "ai-enhancement" | "ai-ma
 export type ScanMode = "quick" | "deep";
 
 export const CLASSIFICATIONS: { id: Classification; label: string; short: string; level: number }[] = [
-  { id: "none", label: "No significant AI manipulation indicators detected", short: "No indicators", level: 0 },
-  { id: "conventional", label: "Possible conventional editing", short: "Conventional edit", level: 1 },
-  { id: "ai-enhancement", label: "Possible AI enhancement", short: "AI enhancement", level: 2 },
-  { id: "ai-manipulation", label: "Strong indicators of AI manipulation", short: "Strong AI indicators", level: 3 },
+  { id: "none", label: "Существенных признаков ИИ-манипуляции не обнаружено", short: "Признаков нет", level: 0 },
+  { id: "conventional", label: "Возможна обычная ретушь", short: "Обычная ретушь", level: 1 },
+  { id: "ai-enhancement", label: "Возможна обработка с помощью ИИ", short: "Обработка ИИ", level: 2 },
+  { id: "ai-manipulation", label: "Выраженные признаки ИИ-манипуляции", short: "Явные признаки ИИ", level: 3 },
 ];
 
 export interface AnalysisRecord {
@@ -99,12 +99,12 @@ export function useRecord(id: string) {
 }
 
 export function formatBytes(n: number) {
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-  return `${(n / 1024 / 1024).toFixed(2)} MB`;
+  if (n < 1024) return `${n} Б`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} КБ`;
+  return `${(n / 1024 / 1024).toFixed(2)} МБ`;
 }
 export function formatDate(t: number) {
-  return new Date(t).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+  return new Date(t).toLocaleString("ru-RU", { timeZone: "UTC", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " UTC";
 }
 export const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
 
