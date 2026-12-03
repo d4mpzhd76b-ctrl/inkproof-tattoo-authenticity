@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import type { AnalysisStatus } from "./analysis-types";
 
 export type Classification = "none" | "conventional" | "ai-enhancement" | "ai-manipulation";
 export type ScanMode = "quick" | "deep";
@@ -24,6 +25,8 @@ export interface AnalysisRecord {
   classification: Classification | null;
   isSample: boolean;
   imageUrl: string | null;
+  /** Set only for real checks stored in Lovable Cloud. */
+  status?: AnalysisStatus;
 }
 
 const KEY = "ta.analyses.v1";

@@ -1,7 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AlertTriangle, RefreshCw, ScanLine, Trash2, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
-import { addRecord, formatBytes, takePendingFile, type ScanMode } from "@/lib/analysis-store";
+import { useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { formatBytes, takePendingFile, type ScanMode } from "@/lib/analysis-store";
+import { prepareUpload, registerAnalysis } from "@/lib/analyses.functions";
+import { getOwnerToken } from "@/lib/owner-token";
+import { uploadAnalysis } from "@/lib/upload";
 import { Dropzone, PageHeader, Panel, btnGhost, btnPrimary } from "@/components/ta/parts";
 import { cn } from "@/lib/utils";
 
@@ -51,14 +56,22 @@ function NewAnalysis() {
   const pick = (f: File) => readFile(f).then((s) => { setSel(s); setError(null); }, (e: Error) => setError(e.message));
   useEffect(() => { const f = takePendingFile(); if (f) void pick(f); }, []);
 
-  const start = () => {
+  const qc = useQueryClient();
+  const prepare = useServerFn(prepareUpload);
+  const register = useServerFn(registerAnalysis);
+  const [progress, setProgress] = useState(0);
+
+  const start = async () => {
     if (!sel) return;
-    setRunning(true);
-    const id = `a-${Date.now().toString(36)}`;
-    setTimeout(() => {
-      addRecord({ id, fileName: sel.file.name, fileType: sel.file.type, fileSize: sel.file.size, width: sel.width, height: sel.height, lastModified: sel.file.lastModified, createdAt: Date.now(), mode, classification: null, isSample: false, imageUrl: sel.url });
+    setRunning(true); setError(null); setProgress(0);
+    try {
+      const { id } = await uploadAnalysis({ token: getOwnerToken(), file: sel.file, width: sel.width, height: sel.height, mode, onProgress: setProgress, prepare, register });
+      await qc.invalidateQueries({ queryKey: ["analyses"] });
       void navigate({ to: "/reports/$id", params: { id } });
-    }, 1400);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Не удалось загрузить фотографию. Попробуйте ещё раз.");
+      setRunning(false);
+    }
   };
 
   return (
@@ -66,7 +79,7 @@ function NewAnalysis() {
       <PageHeader title="Новый анализ изображения" sub="Загрузите фотографию татуировки, чтобы проверить её на возможные признаки обработки ИИ или цифровой манипуляции." />
       <div className="mb-6 flex items-start gap-3 border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
         <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" />
-        <p><span className="font-semibold text-warning">Демонстрационная версия.</span> Модуль анализа пока не подключён. Запуск проверки создаёт демонстрационный отчёт без выводов и оценок.</p>
+        <p><span className="font-semibold text-warning">Модуль анализа пока не подключён.</span> Фотография будет сохранена в закрытом хранилище и доступна только вам. Автоматическая проверка не проводится, оценки и выводы не формируются.</p>
       </div>
       {error && <p role="alert" className="mb-4 border border-destructive/40 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
       {!sel ? (
@@ -106,8 +119,14 @@ function NewAnalysis() {
                 ))}
               </div>
             </Panel>
-            <button onClick={start} disabled={running} className={cn(btnPrimary, "w-full justify-center py-3")}>{running ? "Подготовка демо-отчёта…" : "Начать анализ"}</button>
-            <button onClick={() => setSel(null)} className={cn(btnGhost, "w-full justify-center")}>Отмена</button>
+            {running && (
+              <div role="progressbar" aria-label="Прогресс загрузки" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} className="border border-border p-3">
+                <div className="flex justify-between font-mono text-[10px] uppercase text-muted-foreground"><span>{progress < 1 ? "Загрузка в хранилище" : "Проверка файла"}</span><span>{Math.round(progress * 100)}%</span></div>
+                <div className="mt-2 h-1 bg-muted"><div className="h-full bg-primary glow transition-[width]" style={{ width: `${progress * 100}%` }} /></div>
+              </div>
+            )}
+            <button onClick={() => void start()} disabled={running} className={cn(btnPrimary, "w-full justify-center py-3")}>{running ? "Загрузка фотографии…" : "Загрузить и начать"}</button>
+            <button onClick={() => setSel(null)} disabled={running} className={cn(btnGhost, "w-full justify-center")}>Отмена</button>
           </div>
         </div>
       )}
