@@ -18,7 +18,8 @@ function putWithProgress(url: string, file: File, onProgress: (p: number) => voi
 export async function uploadAnalysis(opts: {
   token: string; file: File; width: number | null; height: number | null; mode: "quick" | "deep";
   onProgress: (p: number) => void;
-  prepare: typeof prepareUpload; register: typeof registerAnalysis;
+   prepare: (...args: Parameters<typeof prepareUpload>) => ReturnType<typeof prepareUpload>;
+   register: (...args: Parameters<typeof registerAnalysis>) => ReturnType<typeof registerAnalysis>;
 }) {
   const { file } = opts;
   const head = new Uint8Array(await file.slice(0, 32).arrayBuffer());

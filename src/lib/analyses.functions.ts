@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { BUCKET, getOwned, hashToken, listOwned, ownerFolder, readObjectHead, removeObject } from "./analyses.server";
+import type { Json } from "@/integrations/supabase/types";
 import { ALLOWED_MIME, EXT_BY_MIME, MAX_FILE_BYTES, checkImage, type ImageMime } from "./file-validation";
 
 const token = z.string().min(32).max(128).regex(/^[a-z0-9]+$/);
@@ -11,6 +10,8 @@ const mime = z.enum(ALLOWED_MIME as [ImageMime, ...ImageMime[]]);
 export const prepareUpload = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ token, fileType: mime, fileSize: z.number().int().positive().max(MAX_FILE_BYTES) }).parse(d))
   .handler(async ({ data }) => {
+    const { BUCKET, hashToken, ownerFolder } = await import("./analyses.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const hash = await hashToken(data.token);
     const path = `${ownerFolder(hash)}/${crypto.randomUUID()}.${EXT_BY_MIME[data.fileType]}`;
     const { data: up, error } = await supabaseAdmin.storage.from(BUCKET).createSignedUploadUrl(path);
@@ -27,12 +28,14 @@ export const registerAnalysis = createServerFn({ method: "POST" })
     lastModified: z.number().nullable(), mode: z.enum(["quick", "deep"]),
   }).parse(d))
   .handler(async ({ data }) => {
+    const { hashToken, ownerFolder, readObjectHead, removeObject } = await import("./analyses.server");
     const hash = await hashToken(data.token);
     if (!data.path.startsWith(`${ownerFolder(hash)}/`) || data.path.includes("..")) throw new Error("Недопустимый путь файла");
     const obj = await readObjectHead(data.path);
     if (!obj) throw new Error("Файл не найден в хранилище. Загрузите его ещё раз.");
     const problem = checkImage(data.fileType, obj.size || data.fileSize, obj.head);
     if (problem) { await removeObject(data.path); throw new Error(problem); }
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin.from("analyses").insert({
       owner_token_hash: hash, user_id: null, file_name: data.fileName, storage_path: data.path, file_type: data.fileType,
       file_size: obj.size || data.fileSize, image_width: data.width, image_height: data.height, analysis_mode: data.mode, status: "uploaded",
@@ -45,17 +48,32 @@ export const registerAnalysis = createServerFn({ method: "POST" })
 
 export const listAnalyses = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ token }).parse(d))
-  .handler(async ({ data }) => listOwned(await hashToken(data.token)));
+  .handler(async ({ data }) => {
+    const { listOwned, hashToken } = await import("./analyses.server");
+    return listOwned(await hashToken(data.token));
+  });
 
 export const getAnalysis = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ token, id: z.string().uuid() }).parse(d))
-  .handler(async ({ data }) => getOwned(await hashToken(data.token), data.id));
+  .handler(async ({ data }) => {
+    const { getOwned, hashToken } = await import("./analyses.server");
+    const analysis = await getOwned(await hashToken(data.token), data.id);
+    if (!analysis) return null;
+    // These fields come from database JSON columns, not arbitrary runtime objects.
+    return {
+      ...analysis,
+      findings: analysis.findings.map((finding) => ({ ...finding, regionData: finding.regionData as Json })),
+      metadata: analysis.metadata ? { ...analysis.metadata, json: analysis.metadata.json as Record<string, Json> } : null,
+    };
+  });
 
 /** Deletes the original photo and every result linked to the check. */
 export const deleteAnalysis = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ token, id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
+    const { BUCKET, hashToken } = await import("./analyses.server");
     const hash = await hashToken(data.token);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row } = await supabaseAdmin.from("analyses").select("storage_path").eq("id", data.id).eq("owner_token_hash", hash).maybeSingle();
     if (!row) throw new Error("Проверка не найдена");
     const { error: se } = await supabaseAdmin.storage.from(BUCKET).remove([row.storage_path]);

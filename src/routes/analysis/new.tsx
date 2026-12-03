@@ -65,7 +65,8 @@ function NewAnalysis() {
     if (!sel) return;
     setRunning(true); setError(null); setProgress(0);
     try {
-      const { id } = await uploadAnalysis({ token: getOwnerToken(), file: sel.file, width: sel.width, height: sel.height, mode, onProgress: setProgress, prepare, register });
+      const uploadOptions = { token: getOwnerToken(), file: sel.file, width: sel.width, height: sel.height, mode, onProgress: setProgress, prepare, register } satisfies Parameters<typeof uploadAnalysis>[0];
+      const { id } = await uploadAnalysis(uploadOptions);
       await qc.invalidateQueries({ queryKey: ["analyses"] });
       void navigate({ to: "/reports/$id", params: { id } });
     } catch (e) {
