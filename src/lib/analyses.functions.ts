@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { Json } from "@/integrations/supabase/types";
-import { ALLOWED_MIME, EXT_BY_MIME, MAX_FILE_BYTES, checkImage, type ImageMime } from "./file-validation";
+import { ALLOWED_MIME, EXT_BY_MIIME, MAX_FILE_BYTES, checkStoredImage, type ImageMime } from "./file-validation";
 
 const token = z.string().min(32).max(128).regex(/^[a-z0-9]+$/);
 const mime = z.enum(ALLOWED_MIME as [ImageMime, ...ImageMime[]]);

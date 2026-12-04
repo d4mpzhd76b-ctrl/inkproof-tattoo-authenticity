@@ -23,3 +23,9 @@ export function checkImage(declared: string, size: number, head: Uint8Array): st
   if (real !== declared) return "Расширение файла не совпадает с его фактическим форматом.";
   return null;
 }
+
+/** Ensures the object received by Storage is exactly the file selected in the browser. */
+export function checkStoredImage(declared: string, declaredSize: number, storedSize: number, head: Uint8Array): string | null {
+  if (declaredSize !== storedSize) return "Размер сохранённого файла не совпадает с исходным. Загрузите фотографию ещё раз.";
+  return checkImage(declared, storedSize, head);
+}
